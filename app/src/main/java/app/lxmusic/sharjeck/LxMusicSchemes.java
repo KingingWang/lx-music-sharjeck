@@ -1,0 +1,106 @@
+package app.lxmusic.sharjeck;
+
+import java.io.UnsupportedEncodingException;
+import java.net.URLEncoder;
+
+/** Builds only documented LX Music Scheme URLs; no arbitrary external URI is accepted. */
+public final class LxMusicSchemes {
+    public static final String LX_MUSIC_PACKAGE = "cn.toside.music.mobile";
+
+    private LxMusicSchemes() {
+    }
+
+    public static String forCommand(MusicCommand command) {
+        switch (command.getType()) {
+            case SEARCH:
+                return searchPlay(command.getSongName(), command.getSingerName(), command.getKeyword());
+            case PLAY:
+                return "lxmusic://player/play";
+            case PAUSE:
+                return "lxmusic://player/pause";
+            case NEXT:
+                return "lxmusic://player/skipNext";
+            case PREVIOUS:
+                return "lxmusic://player/skipPrev";
+            case TOGGLE_PLAY:
+                return "lxmusic://player/togglePlay";
+            case COLLECT:
+                return "lxmusic://player/collect";
+            default:
+                throw new IllegalArgumentException("Unsupported music command");
+        }
+    }
+
+    static String searchPlay(String songName, String singerName, String keyword) {
+        String cleanSong = clean(songName);
+        String cleanSinger = clean(singerName);
+        String cleanKeyword = clean(keyword);
+        boolean singerOnly = cleanSong.isEmpty()
+                && cleanKeyword.isEmpty()
+                && !cleanSinger.isEmpty();
+        // ZL-Music requires a non-empty song name. A single space is trimmed from
+        // the search query, leaving its structured singer filter to choose a song.
+        String name = singerOnly ? " " : (!cleanSong.isEmpty() ? cleanSong : cleanKeyword);
+        if (name.isEmpty()) {
+            throw new IllegalArgumentException("A song or keyword is required");
+        }
+
+        StringBuilder json = new StringBuilder();
+        json.append('{').append(jsonString("name")).append(':').append(jsonString(name));
+        if (!cleanSinger.isEmpty()) {
+            json.append(',').append(jsonString("singer")).append(':').append(jsonString(cleanSinger));
+        }
+        json.append('}');
+        return "lxmusic://music/searchPlay?data=" + percentEncode(json.toString());
+    }
+
+    private static String percentEncode(String value) {
+        try {
+            // LX Music uses decodeURIComponent, where '+' is literal rather than a space.
+            return URLEncoder.encode(value, "UTF-8").replace("+", "%20");
+        } catch (UnsupportedEncodingException impossible) {
+            throw new AssertionError(impossible);
+        }
+    }
+
+    private static String jsonString(String value) {
+        StringBuilder result = new StringBuilder(value.length() + 2).append('"');
+        for (int i = 0; i < value.length(); i++) {
+            char character = value.charAt(i);
+            switch (character) {
+                case '"':
+                    result.append("\\\"");
+                    break;
+                case '\\':
+                    result.append("\\\\");
+                    break;
+                case '\b':
+                    result.append("\\b");
+                    break;
+                case '\f':
+                    result.append("\\f");
+                    break;
+                case '\n':
+                    result.append("\\n");
+                    break;
+                case '\r':
+                    result.append("\\r");
+                    break;
+                case '\t':
+                    result.append("\\t");
+                    break;
+                default:
+                    if (character < 0x20) {
+                        result.append(String.format("\\u%04x", (int) character));
+                    } else {
+                        result.append(character);
+                    }
+            }
+        }
+        return result.append('"').toString();
+    }
+
+    private static String clean(String value) {
+        return value == null ? "" : value.trim();
+    }
+}

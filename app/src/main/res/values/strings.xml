@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">洛雪夏杰桥</string>
+    <string name="subtitle">把夏杰语音的音乐指令转发给 ZL-Music TV / 洛雪音乐</string>
+    <string name="instructions">先安装夏杰语音大陆版和包名为 cn.toside.music.mobile 的洛雪音乐，再打开本应用完成注册。无需麦克风、账号或网络权限。</string>
+    <string name="register">重新注册音乐技能</string>
+    <string name="open_lx">打开洛雪音乐</string>
+    <string name="auto_player_settings">设置自动进入播放页</string>
+    <string name="auto_player_enabled">自动进入播放页已启用：点歌后会显示播放与歌词页面</string>
+    <string name="auto_player_disabled">自动进入播放页未启用：在系统无障碍设置中允许“洛雪夏杰桥”</string>
+    <string name="accessibility_settings_unavailable">此系统没有无障碍设置入口，请使用设备设置应用开启</string>
+    <string name="auto_player_accessibility_description">仅从其他应用通过夏杰点歌后，一次性识别并点击洛雪音乐的“进入播放页”或顶部当前歌曲入口。不保存或上传屏幕内容，不操作其他应用。</string>
+    <string name="registration_sent">已发送音乐技能注册请求，可以开始语音测试</string>
+    <string name="registration_failed">注册请求发送失败，请确认夏杰语音已安装并允许后台运行</string>
+    <string name="sharjeck_not_installed">未检测到夏杰语音大陆版</string>
+    <string name="lx_not_installed">未检测到兼容的洛雪音乐（cn.toside.music.mobile）</string>
+    <string name="supported_commands">支持：按歌名/歌手搜索播放、播放、暂停、下一首、上一首、播放暂停、收藏。搜索会播放洛雪找到的第一条结果。请使用“我想听……”点歌；夏杰可能把“播放……”降级为继续当前歌曲。</string>
+    <string name="notification_channel">音乐桥接</string>
+    <string name="notification_text">正在向洛雪音乐转发语音指令</string>
+</resources>

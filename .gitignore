@@ -1,0 +1,27 @@
+# Android Studio / Gradle
+.idea/
+.gradle/
+.omx/
+local.properties
+build/
+*/build/
+.externalNativeBuild/
+.cxx/
+
+# Local signing and install artifacts
+*.apk
+*.aab
+*.keystore
+*.jks
+keystore.properties
+
+# Device output and logs
+*.log
+*.hprof
+screen.png
+ui.xml
+device/
+
+# OS files
+.DS_Store
+Thumbs.db
