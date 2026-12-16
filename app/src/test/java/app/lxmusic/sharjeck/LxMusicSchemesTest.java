@@ -6,6 +6,7 @@ import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public final class LxMusicSchemesTest {
     @Test
@@ -64,12 +65,46 @@ public final class LxMusicSchemesTest {
         LxMusicSchemes.forCommand(MusicCommand.unsupported());
     }
 
+    @Test
+    public void buildsSingerRadioScheme() throws Exception {
+        String scheme = LxMusicSchemes.singerRadio(" 刀郎 ");
+
+        assertTrue(scheme.startsWith("lxmusic://singer/radio?data="));
+        assertEquals("{\"name\":\"刀郎\",\"openPlayer\":true}", decodeSingerRadioPayload(scheme));
+        assertFalse(scheme.contains("刀郎"));
+    }
+
+    @Test
+    public void escapesSingerRadioPayload() throws Exception {
+        assertEquals("{\"name\":\"A/\\\"B\\\"\",\"openPlayer\":true}",
+                decodeSingerRadioPayload(LxMusicSchemes.singerRadio("A/\"B\"")));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void refusesSingerRadioWithoutSinger() {
+        LxMusicSchemes.singerRadio("   ");
+    }
+
+    @Test
+    public void gatesSingerRadioOnInstalledLxMusicVersion() {
+        assertFalse(LxMusicSchemes.supportsSingerRadio(0L));
+        assertFalse(LxMusicSchemes.supportsSingerRadio(278_001L));
+        assertTrue(LxMusicSchemes.supportsSingerRadio(281_001L));
+        assertTrue(LxMusicSchemes.supportsSingerRadio(300_001L));
+    }
+
     private static String schemeForControl(String action) {
         return LxMusicSchemes.forCommand(MusicCommandParser.parse("control", null, null, null, action));
     }
 
     private static String decodePayload(String scheme) throws Exception {
         String prefix = "lxmusic://music/searchPlay?data=";
+        assertEquals(true, scheme.startsWith(prefix));
+        return URLDecoder.decode(scheme.substring(prefix.length()), "UTF-8");
+    }
+
+    private static String decodeSingerRadioPayload(String scheme) throws Exception {
+        String prefix = "lxmusic://singer/radio?data=";
         assertEquals(true, scheme.startsWith(prefix));
         return URLDecoder.decode(scheme.substring(prefix.length()), "UTF-8");
     }

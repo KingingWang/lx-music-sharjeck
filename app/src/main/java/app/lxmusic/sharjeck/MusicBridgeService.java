@@ -7,6 +7,8 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -67,15 +69,20 @@ public final class MusicBridgeService extends Service {
                 return 0L;
             }
 
+            boolean singerRadio = command.isSingerOnly() && isSingerRadioSupported();
+            String scheme = singerRadio
+                    ? LxMusicSchemes.singerRadio(command.getSingerName())
+                    : LxMusicSchemes.forCommand(command);
             boolean openPlaybackPage = command.getType() == MusicCommand.Type.SEARCH
+                    && !singerRadio
                     && !isLxMusicInForeground();
             long delay = command.getType() == MusicCommand.Type.SEARCH ? launchForSearch() : 0L;
-            Intent target = createLxIntent(LxMusicSchemes.forCommand(command));
+            Intent target = createLxIntent(scheme);
             pendingForward = new Runnable() {
                 @Override
                 public void run() {
                     pendingForward = null;
-                    forward(target, command.getType(), openPlaybackPage);
+                    forward(target, command.getType(), singerRadio, openPlaybackPage);
                 }
             };
             handler.postDelayed(pendingForward, delay);
@@ -126,6 +133,19 @@ public final class MusicBridgeService extends Service {
         return false;
     }
 
+    @SuppressWarnings("deprecation")
+    private boolean isSingerRadioSupported() {
+        try {
+            PackageInfo info = getPackageManager().getPackageInfo(LxMusicSchemes.LX_MUSIC_PACKAGE, 0);
+            long versionCode = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P
+                    ? info.getLongVersionCode()
+                    : info.versionCode;
+            return LxMusicSchemes.supportsSingerRadio(versionCode);
+        } catch (PackageManager.NameNotFoundException error) {
+            return false;
+        }
+    }
+
     private boolean isLxMusicInForeground() {
         Boolean accessibilityResult = PlaybackPageAccessibilityService.isLxMusicInForeground();
         if (accessibilityResult != null) {
@@ -154,10 +174,16 @@ public final class MusicBridgeService extends Service {
         return target;
     }
 
-    private void forward(Intent target, MusicCommand.Type type, boolean openPlaybackPage) {
+    private void forward(
+            Intent target,
+            MusicCommand.Type type,
+            boolean singerRadio,
+            boolean openPlaybackPage
+    ) {
         try {
             startActivity(target);
             Log.i(TAG, "Forwarded music command type " + type
+                    + (singerRadio ? " via singer radio" : "")
                     + ", requestPlaybackPage=" + openPlaybackPage);
             if (openPlaybackPage) {
                 PlaybackPageAccessibilityService.requestOpen();

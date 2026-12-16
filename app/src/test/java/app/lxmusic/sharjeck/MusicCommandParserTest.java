@@ -3,6 +3,8 @@ package app.lxmusic.sharjeck;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 
 public final class MusicCommandParserTest {
     @Test
@@ -25,6 +27,15 @@ public final class MusicCommandParserTest {
     public void rejectsEmptySearch() {
         assertEquals(MusicCommand.Type.UNSUPPORTED,
                 MusicCommandParser.parse("search", " ", null, null, null).getType());
+    }
+
+    @Test
+    public void detectsSingerOnlyRequests() {
+        assertTrue(MusicCommandParser.parse("search", null, "刀郎", null, null).isSingerOnly());
+        assertFalse(MusicCommandParser.parse("search", null, "周杰伦", "晴天", null).isSingerOnly());
+        assertFalse(MusicCommandParser.parse("search", "刀郎", null, null, null).isSingerOnly());
+        assertFalse(MusicCommandParser.parse("search", null, null, "晴天", null).isSingerOnly());
+        assertFalse(MusicCommandParser.parse("control", null, null, null, "Play").isSingerOnly());
     }
 
     @Test

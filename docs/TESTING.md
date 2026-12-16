@@ -48,7 +48,9 @@ adb -s "$TVBOX_ADB" shell am start-foreground-service \
   --es common search --es singerName "刀郎"
 ```
 
-预期发送 `{"name":" ","singer":"刀郎"}`，由洛雪播放该歌手的第一条匹配结果。只有歌名时则把 `singerName` 替换为 `songName`，两种字段不得互换。
+ZL-Music ≥ 1.9.36 时预期发送 `lxmusic://singer/radio?data={"name":"刀郎","openPlayer":true}`，洛雪随机播放该歌手热门歌曲并打开播放页，日志为 `Forwarded music command type SEARCH via singer radio, requestPlaybackPage=false`。
+
+洛雪低于 1.9.36 时预期回退为 `{"name":" ","singer":"刀郎"}`，由洛雪播放该歌手的第一条匹配结果。只有歌名时则把 `singerName` 替换为 `songName`，两种字段不得互换。
 
 暂停：
 

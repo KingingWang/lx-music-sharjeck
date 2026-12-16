@@ -52,4 +52,12 @@ public final class MusicCommand {
     public String getKeyword() {
         return keyword;
     }
+
+    /** True when the request only names a singer, which is the singer-radio case. */
+    public boolean isSingerOnly() {
+        return type == Type.SEARCH
+                && songName.isEmpty()
+                && keyword.isEmpty()
+                && !singerName.isEmpty();
+    }
 }

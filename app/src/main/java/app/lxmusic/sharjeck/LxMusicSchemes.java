@@ -6,6 +6,8 @@ import java.net.URLEncoder;
 /** Builds only documented LX Music Scheme URLs; no arbitrary external URI is accepted. */
 public final class LxMusicSchemes {
     public static final String LX_MUSIC_PACKAGE = "cn.toside.music.mobile";
+    /** ZL-Music 1.9.36 (build 281) is the first release exposing lxmusic://singer/radio. */
+    public static final long SINGER_RADIO_MIN_VERSION_CODE = 281_001L;
 
     private LxMusicSchemes() {
     }
@@ -52,6 +54,22 @@ public final class LxMusicSchemes {
         }
         json.append('}');
         return "lxmusic://music/searchPlay?data=" + percentEncode(json.toString());
+    }
+
+    /** Singer radio: ZL-Music resolves the singer, shuffles their hot songs and opens its player page. */
+    static String singerRadio(String singerName) {
+        String cleanSinger = clean(singerName);
+        if (cleanSinger.isEmpty()) {
+            throw new IllegalArgumentException("A singer name is required");
+        }
+        String json = "{" + jsonString("name") + ":" + jsonString(cleanSinger)
+                + "," + jsonString("openPlayer") + ":true}";
+        return "lxmusic://singer/radio?data=" + percentEncode(json);
+    }
+
+    /** Older LX Music builds silently ignore the singer/radio route, so they keep searchPlay. */
+    static boolean supportsSingerRadio(long lxMusicVersionCode) {
+        return lxMusicVersionCode >= SINGER_RADIO_MIN_VERSION_CODE;
     }
 
     private static String percentEncode(String value) {

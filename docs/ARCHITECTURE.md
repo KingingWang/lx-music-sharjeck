@@ -29,6 +29,12 @@ ZL-Music 1.9.35 的 `searchPlay` 要求 `name` 非空，并把非空的 `name` �
 
 所有文本经过 JSON 转义与 UTF-8 URL 编码，空格使用 `%20`，避免洛雪的 `decodeURIComponent` 把 `+` 当成普通字符。
 
+## 歌手电台
+
+仅携带 `singerName` 的搜歌指令走 ZL-Music 1.9.36 新增的 `lxmusic://singer/radio?data={"name":...,"openPlayer":true}`。洛雪负责解析歌手（含 TX / WY 互为兜底）、拉取热门歌曲、去重洗牌、写入临时列表 `singer_radio__<source>_<id>` 并进入播放页，因此桥接器不再请求无障碍点击。
+
+服务在转发前读取 `cn.toside.music.mobile` 的 versionCode；低于 281001（1.9.36 build 281）或读不到包信息时回退到 `searchPlay`，避免旧版本静默忽略 `singer/radio` 导致点歌无反应。冷启动等待与取消旧指令的逻辑对两条路径一致。
+
 ## 可选播放页导航
 
 `PlaybackPageAccessibilityService` 是同一个应用内的可选服务，接收窗口状态与内容变化事件，不请求手势能力。它通过获得焦点的应用窗口判断前台包名，避免把系统浮层误认为用户正在使用的应用。
